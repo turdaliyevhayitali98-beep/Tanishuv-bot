@@ -1,0 +1,34 @@
+import os
+from threading import Thread
+from flask import Flask
+from telegram import Update
+from telegram.ext import Application, CommandHandler, MessageHandler, filters, ContextTypes
+
+TOKEN = "9048753025:AAG5vNNzjogCQvbACZrjgPMnO8tPUgZI9mQ"
+
+app_web = Flask(__name__)
+
+@app_web.route('/')
+def home():
+    return "Bot 24/7 ishlayapti!"
+
+def run_web():
+    port = int(os.environ.get("PORT", 8080))
+    app_web.run(host="0.0.0.0", port=port)
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Salom! Bot 24/7 serverda muvaffaqiyatli ishlayapti.")
+
+async def echo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(f"Siz yozdingiz: {update.message.text}")
+
+def main():
+    Thread(target=run_web, daemon=True).start()
+    app = Application.builder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, echo))
+    print("Bot ishga tushdi...")
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
